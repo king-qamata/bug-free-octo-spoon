@@ -204,6 +204,7 @@ side-effecting task if its shape is invalid. Add validation to the parent
 playbook before its Windows environment loop, adapting the platform condition
 to actual repository values.
 
+{% raw %}
 ```yaml
 - name: Normalize baseline app input
   ansible.builtin.set_fact:
@@ -235,6 +236,7 @@ to actual repository values.
          if item is mapping else 'invalid entry' }}
   when: platform_type | lower == 'windows'
 ```
+{% endraw %}
 
 Also enforce the request-level prerequisites before deployment: confirmed OS,
 contact, package readiness/testing, target group/schedule, and rollback
@@ -247,6 +249,7 @@ Build a single formatted string before the Windows include-role call. The
 templates should consume `baseline_apps_description`; do not maintain a second,
 independent formatting loop inside each template.
 
+{% raw %}
 ```yaml
 - name: Build baseline application details
   ansible.builtin.set_fact:
@@ -259,6 +262,7 @@ independent formatting loop inside each template.
     - platform_type | lower == 'windows'
     - requested_baseline_apps | length > 0
 ```
+{% endraw %}
 
 When there are no apps, this fact is undefined. Template references must use
 `default('')` or an explicit defined check.
@@ -268,6 +272,7 @@ When there are no apps, this fact is undefined. Template references must use
 Add these variables to the existing Windows `include_role` call while
 preserving its loop and other variables:
 
+{% raw %}
 ```yaml
 - name: Include change automation for Windows
   ansible.builtin.include_role:
@@ -277,6 +282,7 @@ preserving its loop and other variables:
     baseline_apps: "{{ requested_baseline_apps }}"
     baseline_apps_description: "{{ baseline_apps_description | default('') }}"
 ```
+{% endraw %}
 
 Do not wire the Linux role until separately approved.
 
@@ -285,12 +291,14 @@ Do not wire the Linux role until separately approved.
 In the Windows-selected description template, render the baseline summary
 before the ServiceNow create request:
 
+{% raw %}
 ```jinja
 {% if baseline_apps_description is defined and baseline_apps_description %}
 
 {{ baseline_apps_description | trim }}
 {% endif %}
 ```
+{% endraw %}
 
 Add the same section to the Windows implementation-plan template only after
 the change owner approves its placement. Keep it as an additional activity,
@@ -315,6 +323,7 @@ At a minimum, each app needs:
 Illustrative task loop only; use the repository's actual module and field
 schema:
 
+{% raw %}
 ```yaml
 - name: Create implementation and validation tasks per baseline app
   ansible.builtin.include_tasks: create_baseline_app_tasks.yml
@@ -323,6 +332,7 @@ schema:
     loop_var: baseline_app
     label: "{{ baseline_app.name }} {{ baseline_app.version }}"
 ```
+{% endraw %}
 
 The included task should create the two task types separately and preserve
 their identifiers/results. Confirm task ordering and whether validation runs
