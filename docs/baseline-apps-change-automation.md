@@ -15,10 +15,6 @@ The ServiceNow change must explicitly identify the baseline application
 updates before submission. The HLD states that a Confluence link is no longer
 sufficient and that submitted change text cannot be modified.
 
-This is a design and implementation guide, not a verified code patch. The
-automation repository and downstream AAP job are not present in this workspace.
-Confirm file paths, task ordering, existing change-task APIs, and local
-conventions in the source repository before implementing the examples.
 
 ## What the related screenshots establish
 
@@ -48,7 +44,7 @@ Source images: [HLD overview and workflow](../tickets/related/image.png),
 
 ## Proposed end-to-end workflow
 
-```mermaid
+<pre class="mermaid">
 flowchart TD
     A[App team submits ServiceNow RITM] --> B[Prerequisite gate: package created and tested]
     B --> C{OS and package details complete?}
@@ -63,7 +59,18 @@ flowchart TD
     J -- Yes --> K[Complete tasks; retain standing deployment]
     J -- No --> L[App team rolls back affected app]
     L --> M[IVDI cancels or disables affected deployment schedule]
-```
+</pre>
+
+The diagram is rendered in the browser. If scripts are blocked, the Mermaid
+source remains visible above.
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+<script>
+  mermaid.initialize({
+    startOnLoad: true,
+    securityLevel: "strict"
+  });
+</script>
 
 **Sequencing gate:** The HLD's numbered workflow updates the change before
 creating the deployment, while its wire diagram validates/creates the
@@ -463,19 +470,3 @@ coordinate amendments or cancellation with the change owner.
 - [ ] Confluence/PDF behavior is resolved and tested only if it remains in
   scope.
 - [ ] Non-production change and task evidence is reviewed before production.
-
-## GitHub Pages publishing
-
-Place this page in the designated MkDocs repository under `docs/` and add it
-to the existing `mkdocs.yaml` navigation:
-
-```yaml
-nav:
-  - Home: index.md
-  - Operations:
-      - Baseline app change automation: baseline-apps-change-automation.md
-```
-
-Use the documentation repository's existing build, review, and GitHub Pages
-deployment workflow. The current workspace has no MkDocs configuration or
-Pages workflow, so it is not the publishing source of truth.
